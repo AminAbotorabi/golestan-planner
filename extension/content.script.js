@@ -126,7 +126,12 @@ const createButton = () => {
 };
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    console.log("[GolestanPlus CS] 📨 got message from background:", message?.type, "payload length:", message?.payload?.length || 0);
+    console.log(
+        "[GolestanPlus CS] 📨 got message from background:",
+        message?.type,
+        "payload length:",
+        message?.payload?.length || 0,
+    );
 
     if (message?.type === "GOLESTAN_PING") {
         console.log("[GolestanPlus CS] 🏓 responding to PING");
@@ -135,7 +140,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
 
     if (message?.type === "GOLESTAN_REPORT_212_HTML") {
-        console.log("[GolestanPlus CS] 📤 posting to window, origin:", window.location.origin);
+        console.log(
+            "[GolestanPlus CS] 📤 posting to window, origin:",
+            window.location.origin,
+        );
         window.postMessage(
             { type: "GOLESTAN_REPORT_212_HTML", payload: message.payload },
             window.location.origin,

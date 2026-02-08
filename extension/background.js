@@ -34,7 +34,12 @@ const sendToFirstResponsiveTab = (message, onDone) => {
 };
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    console.log("[GolestanPlus BG] 📨 received:", message?.type, "from tab:", sender?.tab?.id);
+    console.log(
+        "[GolestanPlus BG] 📨 received:",
+        message?.type,
+        "from tab:",
+        sender?.tab?.id,
+    );
 
     if (message?.type === "GOLESTAN_CHECK_APP") {
         sendToFirstResponsiveTab({ type: "GOLESTAN_PING" }, (ok, response) => {
@@ -45,7 +50,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
 
     if (message?.type === "GOLESTAN_SEND_REPORT") {
-        console.log("[GolestanPlus BG] 📤 forwarding report, payload length:", message.payload?.length);
+        console.log(
+            "[GolestanPlus BG] 📤 forwarding report, payload length:",
+            message.payload?.length,
+        );
         sendToFirstResponsiveTab(
             { type: "GOLESTAN_REPORT_212_HTML", payload: message.payload },
             (ok) => {
