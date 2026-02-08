@@ -64,44 +64,18 @@ export default function App() {
 
     useEffect(() => {
         const handler = (event) => {
-            console.log("[GolestanPlus] 📩 message received:", {
-                origin: event.origin,
-                type: event.data?.type,
-                hasPayload: !!event.data?.payload,
-                payloadLength: event.data?.payload?.length || 0,
-            });
-            // Allow messages from same origin OR from extension content scripts
             const trustedOrigin =
                 !event.origin ||
                 event.origin === "" ||
                 event.origin === window.location.origin;
-            if (!trustedOrigin) {
-                console.log(
-                    "[GolestanPlus] ❌ origin rejected:",
-                    event.origin,
-                    "expected:",
-                    window.location.origin,
-                );
-                return;
-            }
+            if (!trustedOrigin) return;
             if (event.data?.type !== "GOLESTAN_REPORT_212_HTML") return;
-            console.log("[GolestanPlus] ✅ parsing payload...");
             const courses = parseReport212Browser(event.data.payload || "");
-            console.log(
-                "[GolestanPlus] 📚 parsed courses:",
-                courses.length,
-                courses.slice(0, 2),
-            );
             if (courses.length > 0) {
                 setAllCourses(courses);
                 const nextSync = new Date().toLocaleTimeString("fa-IR");
                 setLastSync(nextSync);
                 localStorage.setItem("lastSync", nextSync);
-                console.log(
-                    "[GolestanPlus] ✅ allCourses updated!",
-                    courses.length,
-                    "courses",
-                );
             }
         };
         window.addEventListener("message", handler);

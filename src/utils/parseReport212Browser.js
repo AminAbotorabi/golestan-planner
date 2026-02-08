@@ -123,11 +123,30 @@ export const parseReport212Browser = (html) => {
     if (!html) return [];
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
-    const rows = Array.from(doc.querySelectorAll("tr")).filter(
+    const allRows = Array.from(doc.querySelectorAll("tr"));
+    const headerIndexes = findHeaderIndexes(allRows);
+    let rows = allRows.filter(
         (row) =>
             getCells(row).filter((cell) => cell.tagName === "TD").length > 8,
     );
-    const headerIndexes = findHeaderIndexes(rows);
+    rows = rows.filter((row) => {
+        const text = row.textContent || "";
+        return !/نام\s*درس/.test(text) && !/شماره\s*و\s*گروه\s*درس/.test(text);
+    });
+    if (rows.length === 0) {
+        // Fallback: try rows with >5 TDs that look like course data
+        rows = allRows.filter((row) => {
+            const tds = getCells(row).filter((cell) => cell.tagName === "TD");
+            if (tds.length < 5) return false;
+            const text = row.textContent || "";
+            // Must have a course ID pattern (digits with underscore)
+            if (!/\d{5,8}/.test(text)) return false;
+            // Must NOT be a header row
+            if (/نام\s*درس/.test(text) || /شماره\s*و\s*گروه\s*درس/.test(text))
+                return false;
+            return true;
+        });
+    }
 
     return rows
         .map((row) => {

@@ -126,24 +126,12 @@ const createButton = () => {
 };
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    console.log(
-        "[GolestanPlus CS] 📨 got message from background:",
-        message?.type,
-        "payload length:",
-        message?.payload?.length || 0,
-    );
-
     if (message?.type === "GOLESTAN_PING") {
-        console.log("[GolestanPlus CS] 🏓 responding to PING");
         sendResponse({ ready: true });
         return;
     }
 
     if (message?.type === "GOLESTAN_REPORT_212_HTML") {
-        console.log(
-            "[GolestanPlus CS] 📤 posting to window, origin:",
-            window.location.origin,
-        );
         window.postMessage(
             { type: "GOLESTAN_REPORT_212_HTML", payload: message.payload },
             window.location.origin,
@@ -185,160 +173,24 @@ if (!tryInject()) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const findMainTable = () => {
-    const tables = Array.from(document.querySelectorAll("table"));
-    if (tables.length === 0) return null;
-    const scored = tables.map((table) => {
-        const rows = table.querySelectorAll("tr").length;
-        const text = table.textContent || "";
-        const hasHeader =
-            /نام\s*درس/.test(text) || /شماره\s*و\s*گروه\s*درس/.test(text);
-        return { table, rows, score: rows + (hasHeader ? 1000 : 0) };
-    });
-    return scored.sort((a, b) => b.score - a.score)[0].table;
-};
-
-const isHeaderRow = (row) =>
-    /نام\s*درس/.test(row.textContent || "") ||
-    /شماره\s*و\s*گروه\s*درس/.test(row.textContent || "");
-
-const extractTableRows = (table) => {
-    if (!table) return { header: null, bodyRows: [] };
-    const rows = Array.from(table.querySelectorAll("tr"));
-    const header = rows.find(isHeaderRow) || null;
-    const bodyRows = rows.filter((row) => !isHeaderRow(row));
-    return { header, bodyRows };
-};
-
-const findNextButton = () => {
-    const candidates = Array.from(
-        document.querySelectorAll(
-            "a, button, input[type='button'], input[type='submit']",
-        ),
-    );
-    const match = candidates.find((el) => {
-        const text = (el.textContent || el.value || "").trim();
-        return /بعدی|صفحه\s*بعد|>>|»|›|>/.test(text);
-    });
-    if (!match) return null;
-    if (match.disabled || match.getAttribute("aria-disabled") === "true") {
-        return null;
-    }
-    return match;
-};
-
-const waitForTableChange = async (previousHtml) => {
-    for (let i = 0; i < 20; i += 1) {
-        await sleep(500);
-        const table = findMainTable();
-        if (!table) continue;
-        const html = table.innerHTML;
-        if (html !== previousHtml) return true;
-    }
-    return false;
-};
-
 const collectAllPages = async () => {
-    const collected = [];
-    let headerRow = null;
-    const seenPageHtml = new Set();
+    const htmlParts = [];
+    const frames = Array.from(document.querySelectorAll("iframe, frame"));
 
-    const findPageInput = () =>
-        Array.from(document.querySelectorAll("input[type='text']")).find(
-            (input) =>
-                /^\d+$/.test((input.value || "").trim()) && input.size <= 3,
-        );
+    // Current document
+    htmlParts.push(document.documentElement.outerHTML);
 
-    const findPagerContainer = () => {
-        const input = findPageInput();
-        if (!input) return null;
-        return input.closest("td, div, span, form") || input.parentElement;
-    };
-
-    const gotoPage = (page) => {
-        const input = findPageInput();
-        if (!input) return false;
-        input.value = String(page);
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new Event("change", { bubbles: true }));
-        input.dispatchEvent(
-            new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
-        );
-        input.dispatchEvent(
-            new KeyboardEvent("keyup", { key: "Enter", bubbles: true }),
-        );
-        return true;
-    };
-
-    const clickNextControl = () => {
-        const container = findPagerContainer();
-        if (!container) return false;
-        const controls = Array.from(
-            container.querySelectorAll(
-                "a, button, input[type='button'], input[type='submit'], input[type='image']",
-            ),
-        );
-        const input = findPageInput();
-        if (!input || controls.length === 0) return false;
-        const inputIndex = controls.findIndex((el) => el === input);
-        const candidates =
-            inputIndex >= 0 ? controls.slice(inputIndex + 1) : controls;
-        const next = candidates.find((el) => {
-            const text = (el.textContent || el.value || "").trim();
-            const title = (el.title || "").trim();
-            const alt = (el.alt || "").trim();
-            const onclick = (el.getAttribute("onclick") || "").trim();
-            return /بعدی|صفحه\s*بعد|next|»|›|>/.test(
-                `${text} ${title} ${alt} ${onclick}`,
-            );
-        });
-        const target = next || candidates.find((el) => !el.disabled);
-        if (!target) return false;
-        target.click();
-        return true;
-    };
-
-    const collectCurrentPage = () => {
-        const table = findMainTable();
-        if (!table) return null;
-        const tableHtml = table.innerHTML;
-        if (seenPageHtml.has(tableHtml)) return null;
-        seenPageHtml.add(tableHtml);
-        const { header, bodyRows } = extractTableRows(table);
-        if (!headerRow && header) headerRow = header;
-        collected.push(...bodyRows);
-        return tableHtml;
-    };
-
-    const firstHtml = collectCurrentPage();
-    if (!firstHtml) {
-        const table = findMainTable();
-        return table ? table.outerHTML : document.documentElement.outerHTML;
-    }
-
-    const pageText = document.body?.innerText || "";
-    const pageMatch = pageText.match(/صفحه\s*:?\s*(\d+)\s*از\s*(\d+)/);
-    const totalPages = pageMatch ? Number(pageMatch[2]) : 2;
-
-    for (let page = 2; page <= Math.min(totalPages, 5); page += 1) {
-        const prevHtml = findMainTable()?.innerHTML || "";
-        if (!gotoPage(page)) {
-            const clicked =
-                clickNextControl() || Boolean(findNextButton()?.click());
-            if (!clicked) break;
+    // Accessible iframes
+    frames.forEach((frame) => {
+        try {
+            const doc = frame.contentDocument;
+            if (doc?.documentElement) {
+                htmlParts.push(doc.documentElement.outerHTML);
+            }
+        } catch (e) {
+            // cross-origin, skip
         }
-        const changed = await waitForTableChange(prevHtml);
-        if (!changed) break;
-        collectCurrentPage();
-    }
+    });
 
-    if (!headerRow) {
-        const table = findMainTable();
-        return table ? table.outerHTML : document.documentElement.outerHTML;
-    }
-
-    const table = document.createElement("table");
-    table.appendChild(headerRow.cloneNode(true));
-    collected.forEach((row) => table.appendChild(row.cloneNode(true)));
-    return table.outerHTML;
+    return htmlParts.join("\n");
 };
