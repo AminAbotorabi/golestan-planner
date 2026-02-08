@@ -60,11 +60,37 @@ const pickTitle = (cells) => {
 };
 
 const extractExamDate = (text) => {
-    const examRegex =
-        /امتحان\(([^)]+)\)\s*ساعت\s*:?\s*(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})/;
-    const match = text.match(examRegex);
-    if (!match) return "";
-    return `${match[1]} ${match[2]}-${match[3]}`.trim();
+    const normalized = normalizeDigits(text);
+    const results = [];
+
+    // Pattern 1: امتحان(۱۴۰۵/۳/۲۱) ساعت : ۱۱:۰۰ - ۱۳:۰۰
+    const p1 =
+        /امتحان\s*\(([^)]+)\)\s*ساعت\s*:?\s*(\d{1,2}:\d{2})\s*(?:-\s*(\d{1,2}:\d{2}))?/g;
+    let m;
+    while ((m = p1.exec(normalized)) !== null) {
+        const time = m[3] ? `${m[2]}-${m[3]}` : m[2];
+        results.push(`${m[1].trim()} ساعت ${time}`);
+    }
+
+    // Pattern 2: امتحان : یک شنبه ۱۴۰۵/۳/۲۹ ساعت ۱۴:۰۰
+    if (results.length === 0) {
+        const p2 =
+            /امتحان\s*:?\s*(?:[^\d]*?)(\d{4}\/\d{1,2}\/\d{1,2})\s*ساعت\s*:?\s*(\d{1,2}:\d{2})\s*(?:-\s*(\d{1,2}:\d{2}))?/g;
+        while ((m = p2.exec(normalized)) !== null) {
+            const time = m[3] ? `${m[2]}-${m[3]}` : m[2];
+            results.push(`${m[1]} ساعت ${time}`);
+        }
+    }
+
+    // Pattern 3: امتحان(۱۴۰۵/۳/۲۱)  (date only, no time)
+    if (results.length === 0) {
+        const p3 = /امتحان\s*\(([^)]+)\)/g;
+        while ((m = p3.exec(normalized)) !== null) {
+            results.push(m[1].trim());
+        }
+    }
+
+    return results.join(" | ");
 };
 
 const parseUnits = (cells, headerIndexes, titleIndex) => {

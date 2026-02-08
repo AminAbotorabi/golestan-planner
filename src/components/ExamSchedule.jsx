@@ -76,8 +76,8 @@ export default function ExamSchedule({ selectedCourses }) {
                                         colSpan={5}
                                         className="px-4 py-8 text-center text-slate-400 dark:text-slate-500"
                                     >
-                                        هیچ‌کدام از دروس انتخاب‌شده تاریخ
-                                        امتحان ندارند.
+                                        هیچ‌کدام از دروس انتخاب‌شده تاریخ امتحان
+                                        ندارند.
                                     </td>
                                 </tr>
                             )}
