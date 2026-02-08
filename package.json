@@ -1,0 +1,38 @@
+{
+    "name": "golestanplus",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "lint": "eslint .",
+        "preview": "vite preview",
+        "scrape:report212": "node server/scrapeGolestan.js",
+        "parse:report212": "node server/parseReport212.js"
+    },
+    "dependencies": {
+        "@hello-pangea/dnd": "^16.6.0",
+        "@tailwindcss/vite": "^4.1.18",
+        "cheerio": "^1.1.2",
+        "lucide-react": "^0.542.0",
+        "puppeteer": "^24.7.2",
+        "react": "^18.2.0",
+        "react-dom": "^18.2.0",
+        "react-to-print": "^2.14.15",
+        "tailwindcss": "^4.1.18",
+        "zustand": "^5.0.3"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.39.1",
+        "@types/react": "^18.2.66",
+        "@types/react-dom": "^18.2.22",
+        "@vitejs/plugin-react": "^5.1.1",
+        "babel-plugin-react-compiler": "^1.0.0",
+        "eslint": "^9.39.1",
+        "eslint-plugin-react-hooks": "^7.0.1",
+        "eslint-plugin-react-refresh": "^0.4.24",
+        "globals": "^16.5.0",
+        "vite": "^7.2.4"
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "manifest_version": 3,
+    "name": "Golestan Report 212 Bridge",
+    "version": "1.0.0",
+    "description": "Extract Report 212 HTML and send to GolestanPlus app.",
+    "permissions": ["storage", "tabs"],
+    "host_permissions": ["http://localhost:*/*", "http://127.0.0.1:*/*"],
+    "content_scripts": [
+        {
+            "matches": [
+                "https://golestan.ui.ac.ir/*",
+                "https://*.ac.ir/*",
+                "http://localhost:*/*",
+                "http://127.0.0.1:*/*"
+            ],
+            "js": ["content.script.js"],
+            "run_at": "document_idle",
+            "all_frames": true,
+            "match_about_blank": true
+        }
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "web_accessible_resources": [
+        {
+            "resources": ["styles.css"],
+            "matches": [
+                "https://golestan.ui.ac.ir/*",
+                "https://*.ac.ir/*",
+                "http://localhost:*/*",
+                "http://127.0.0.1:*/*"
+            ]
+        }
+    ]
+}
