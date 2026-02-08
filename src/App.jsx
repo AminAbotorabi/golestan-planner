@@ -282,14 +282,7 @@ export default function App() {
                             {/* Print header (hidden on screen) */}
                             <div className="hidden print:block">
                                 <div className="text-lg font-semibold">
-                                    دانشگاه اصفهان - دانشکده ریاضی و کامپیوتر
-                                    خوانسار
-                                </div>
-                                <div className="mt-1 text-sm">
-                                    نام دانشجو: امین ابوترابی
-                                </div>
-                                <div className="text-sm">
-                                    شماره دانشجویی: ۴۰۲۶۰۱۳۰۰۲
+                                    گلستان‌پلاس — برنامه هفتگی
                                 </div>
                             </div>
 
