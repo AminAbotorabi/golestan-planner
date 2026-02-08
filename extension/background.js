@@ -42,8 +42,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
 
     if (message?.type === "GOLESTAN_SEND_REPORT") {
-            message.payload?.length,
-        );
         sendToFirstResponsiveTab(
             { type: "GOLESTAN_REPORT_212_HTML", payload: message.payload },
             (ok) => {

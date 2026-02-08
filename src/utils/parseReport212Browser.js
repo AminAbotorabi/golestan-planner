@@ -134,7 +134,6 @@ export const parseReport212Browser = (html) => {
         return !/نام\s*درس/.test(text) && !/شماره\s*و\s*گروه\s*درس/.test(text);
     });
     if (rows.length === 0) {
-        // Fallback: try rows with >5 TDs that look like course data
         rows = allRows.filter((row) => {
             const tds = getCells(row).filter((cell) => cell.tagName === "TD");
             if (tds.length < 5) return false;
@@ -148,7 +147,7 @@ export const parseReport212Browser = (html) => {
         });
     }
 
-    return rows
+    const parsed = rows
         .map((row) => {
             const cells = getCells(row)
                 .filter((cell) => cell.tagName === "TD")
@@ -187,4 +186,13 @@ export const parseReport212Browser = (html) => {
             };
         })
         .filter(Boolean);
+
+    // Deduplicate courses by ID (multi-page HTML may contain repeats)
+    const seen = new Map();
+    for (const course of parsed) {
+        if (!seen.has(course.id)) {
+            seen.set(course.id, course);
+        }
+    }
+    return Array.from(seen.values());
 };
